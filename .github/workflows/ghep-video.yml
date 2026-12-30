@@ -1,0 +1,23 @@
+name: ghep-video
+on:
+  push:
+    paths: ["cho-ghep/xong.txt"]
+permissions:
+  contents: write
+jobs:
+  ghep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          mkdir -p dang
+          for b in $(ls cho-ghep/*.part00 | sed 's/.part00$//'); do cat $b.part* > dang/$(basename $b); done
+          cp cho-ghep/*.jpg dang/ 2>/dev/null || true
+          (cd dang && sha256sum -c ../cho-ghep/xong.txt)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -rq cho-ghep
+          git add dang
+          git commit -m "Ghep video"
+          git push
